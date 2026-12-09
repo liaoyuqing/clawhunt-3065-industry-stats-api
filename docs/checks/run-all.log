@@ -1,0 +1,9 @@
+step=openapi exit=0 log=docs/checks/openapi.log
+step=alembic exit=0 log=docs/checks/alembic.log
+step=pytest exit=0 log=docs/checks/pytest.log
+step=ac-evidence exit=0 log=docs/checks/ac-evidence.log
+step=http-smoke exit=0 log=docs/checks/http-smoke.log
+step=manifest exit=0 log=docs/checks/manifest.sha256
+files=49 total_bytes=134954
+manifest_sha256=a369d64f28145b647710d18ac08a276548a1a29bdb659b8d271ef4a1c59cdfa3
+failures=0

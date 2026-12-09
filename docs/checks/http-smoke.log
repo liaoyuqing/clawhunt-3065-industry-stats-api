@@ -1,0 +1,45 @@
+cmd=python.exe scripts/smoke_http.py
+exit=0
+
+dialect=postgresql server_version=PostgreSQL 16.16
+------------------------------------------------------------------------
+case=latest request=GET /api/site/industry-stats params={}
+status=200 expected=200
+body={"code":0,"message":"ok","data":{"snapshot_date":"2026-11-27","total_member_companies":87,"items":[{"industry_code":"C35","industry_name":"装备制造","member_company_count":40,"share_bp":4598,"is_merged":false},{"industry_code":"I65","industry_name":"软件与信息服务","member_company_count":20,"share_bp":2299,"is_merged":false},{"industry_code":"M73","industry_name":"研发设计","member_company_count":9,"share_bp":10
+latest_snapshot_date=2026-11-27 items=6 total=87 share_sum=10000
+result=PASS
+------------------------------------------------------------------------
+case=latest-null request=GET /api/site/industry-stats params={}
+status=200 expected=200
+body={"code":0,"message":"ok","data":null}
+data_is_null=True
+result=PASS
+------------------------------------------------------------------------
+case=history-12 request=GET /api/site/industry-stats/history params={'months': 12}
+status=200 expected=200
+body={"code":0,"message":"ok","data":[{"month":"2025-12","snapshot_date":"2025-12-27","total_member_companies":109,"items":[{"industry_code":"C35","industry_name":"装备制造","member_company_count":51,"share_bp":4679,"is_merged":false},{"industry_code":"I65","industry_name":"软件与信息服务","member_company_count":31,"share_bp":2844,"is_merged":false},{"industry_code":"M73","industry_name":"研发设计","member_company_co
+points=12 first=2025-12 last=2026-11
+result=PASS
+------------------------------------------------------------------------
+case=history-30 request=GET /api/site/industry-stats/history params={'months': 30}
+status=422 expected=422
+body={"code":422,"message":"参数校验失败（months：Input should be less than or equal to 24）","data":null}
+error_code=422
+result=PASS
+------------------------------------------------------------------------
+case=history-non-int request=GET /api/site/industry-stats/history params={'months': 'abc'}
+status=422 expected=422
+body={"code":422,"message":"参数校验失败（months：Input should be a valid integer, unable to parse string as an integer）","data":null}
+result=PASS
+------------------------------------------------------------------------
+case=drilldown request=GET /api/site/industry-stats params={'company_id': '7'}
+status=422 expected=422
+body={"code":422,"message":"接口只提供方向级汇总，不接受该查询参数：company_id","data":null}
+result=PASS
+------------------------------------------------------------------------
+case=write-method request=POST /api/site/industry-stats params={}
+status=405 expected=405
+body={"code":405,"message":"Method Not Allowed","data":null}
+result=PASS
+------------------------------------------------------------------------
+cases=7 failures=0

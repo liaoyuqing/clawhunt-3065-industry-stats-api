@@ -1,0 +1,23 @@
+cmd=python.exe scripts/ac_evidence.py
+exit=0
+
+dialect=postgresql server_version=PostgreSQL 16.16
+AC=AC1 | case=empty-database | expected=status=200 && data===null | actual=status=200 data_is_null=True | result=PASS | evidence=GET /api/site/industry-stats
+AC=AC1 | case=only-unpublished | expected=status=200 && data===null | actual=status=200 data_is_null=True | result=PASS | evidence=GET /api/site/industry-stats
+AC=AC1 | case=newer-unpublished-ignored | expected=snapshot_date=2026-10-31 | actual=snapshot_date=2026-10-31 items=6 | result=PASS | evidence=GET /api/site/industry-stats
+AC=AC1 | case=soft-deleted-ignored | expected=data===null | actual=status=200 data_is_null=True | result=PASS | evidence=GET /api/site/industry-stats
+AC=AC2 | case=key-scan | expected=0 个企业级键 | actual=keys=64 forbidden_hits=0 hit_names=[] | result=PASS | evidence=GET /api/site/industry-stats + history?months=12
+AC=AC2 | case=value-scan | expected=0 个 UUID / 统一社会信用代码形态的值 | actual=values=26 suspicious=0 | result=PASS | evidence=GET /api/site/industry-stats + history?months=12
+AC=AC2 | case=drilldown-param-rejected | expected=status=422 | actual=status=422 code=422 | result=PASS | evidence=GET /api/site/industry-stats?company_id=7
+AC=AC2 | case=schema-has-no-company-table | expected=只有 industry_snapshot / industry_snapshot_item，且无企业级列 | actual=tables=['industry_snapshot', 'industry_snapshot_item'] company_columns=[] | result=PASS | evidence=information_schema via SQLAlchemy inspector
+AC=AC3 | case=months=12 | expected=status=200 && len(points)<=12 | actual=status=200 points=12 | result=PASS | evidence=GET /api/site/industry-stats/history?months=12
+AC=AC3 | case=months=30 | expected=status=422 | actual=status=422 code=422 | result=PASS | evidence=GET /api/site/industry-stats/history?months=30
+AC=AC3 | case=months=1 | expected=status=200 && 1<=points<=1 | actual=status=200 points=1 | result=PASS | evidence=GET /api/site/industry-stats/history?months=1
+AC=AC3 | case=months=24 | expected=status=200 && 1<=points<=24 | actual=status=200 points=18 | result=PASS | evidence=GET /api/site/industry-stats/history?months=24
+AC=AC3 | case=months-omitted | expected=默认 12 个月窗口 | actual=points=12 | result=PASS | evidence=GET /api/site/industry-stats/history
+AC=MERGE | case=small-directions-merged | expected=6 个方向（5 个大方向 + OTHER=9） | actual=items=6 merged=1 other_count=9 | result=PASS | evidence=GET /api/site/industry-stats
+AC=MERGE | case=total-conserved | expected=并入前后企业总数不变 = 107 | actual=total=107 payload_total=107 | result=PASS | evidence=GET /api/site/industry-stats
+AC=SHARE | case=share-sum | expected=share_bp 合计 = 10000 | actual=share_sum=10000 max=4486 | result=PASS | evidence=GET /api/site/industry-stats
+AC=MERGE | case=no-small-direction-exposed | expected=非合并项计数全部 >= 5 | actual=min_unmerged=5 | result=PASS | evidence=GET /api/site/industry-stats
+AC=HISTORY | case=last-published-of-month | expected=2026-09 取 09-26 那份（合计 66） | actual=sept_total=66 points=2 months=['2026-09', '2026-10'] | result=PASS | evidence=GET /api/site/industry-stats/history?months=12
+cases=18 failures=0

@@ -1,0 +1,310 @@
+{
+  "components": {
+    "schemas": {
+      "ApiResponse_IndustrySnapshotData_": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "default": 0,
+            "description": "0 成功；非 0 为错误码，通常与 HTTP 状态一致",
+            "title": "Code",
+            "type": "integer"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndustrySnapshotData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，无数据时为 null"
+          },
+          "message": {
+            "default": "ok",
+            "description": "人可读的结果说明",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "title": "ApiResponse[IndustrySnapshotData]",
+        "type": "object"
+      },
+      "ApiResponse_list_HistoryPoint__": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "default": 0,
+            "description": "0 成功；非 0 为错误码，通常与 HTTP 状态一致",
+            "title": "Code",
+            "type": "integer"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HistoryPoint"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，无数据时为 null",
+            "title": "Data"
+          },
+          "message": {
+            "default": "ok",
+            "description": "人可读的结果说明",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "title": "ApiResponse[list[HistoryPoint]]",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HistoryPoint": {
+        "additionalProperties": false,
+        "description": "月度趋势上的一个点：该月最后一份已发布快照。",
+        "properties": {
+          "items": {
+            "description": "该快照的方向计数",
+            "items": {
+              "$ref": "#/components/schemas/IndustryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "month": {
+            "description": "月份（YYYY-MM）",
+            "title": "Month",
+            "type": "string"
+          },
+          "snapshot_date": {
+            "description": "该月最后一份已发布快照的日期",
+            "format": "date",
+            "title": "Snapshot Date",
+            "type": "string"
+          },
+          "total_member_companies": {
+            "description": "该快照的在籍会员企业合计",
+            "title": "Total Member Companies",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "snapshot_date",
+          "total_member_companies",
+          "items"
+        ],
+        "title": "HistoryPoint",
+        "type": "object"
+      },
+      "IndustryItem": {
+        "additionalProperties": false,
+        "description": "一个产业方向的汇总计数，不含任何企业级信息。",
+        "properties": {
+          "industry_code": {
+            "description": "方向编码，如 C35；合并方向固定为 OTHER",
+            "title": "Industry Code",
+            "type": "string"
+          },
+          "industry_name": {
+            "description": "方向名称；合并方向固定为「其他」",
+            "title": "Industry Name",
+            "type": "string"
+          },
+          "is_merged": {
+            "description": "是否由若干少于 5 家的方向合并而来",
+            "title": "Is Merged",
+            "type": "boolean"
+          },
+          "member_company_count": {
+            "description": "该方向在籍会员企业数（整数）",
+            "title": "Member Company Count",
+            "type": "integer"
+          },
+          "share_bp": {
+            "description": "万分比份额，全部分向合计 10000",
+            "title": "Share Bp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "industry_code",
+          "industry_name",
+          "member_company_count",
+          "share_bp",
+          "is_merged"
+        ],
+        "title": "IndustryItem",
+        "type": "object"
+      },
+      "IndustrySnapshotData": {
+        "additionalProperties": false,
+        "description": "最新一份已发布快照。",
+        "properties": {
+          "items": {
+            "description": "方向计数，按企业数降序",
+            "items": {
+              "$ref": "#/components/schemas/IndustryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "methodology": {
+            "description": "统计口径说明",
+            "title": "Methodology",
+            "type": "string"
+          },
+          "snapshot_date": {
+            "description": "快照日期（YYYY-MM-DD）",
+            "format": "date",
+            "title": "Snapshot Date",
+            "type": "string"
+          },
+          "total_member_companies": {
+            "description": "在籍会员企业合计",
+            "title": "Total Member Companies",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "snapshot_date",
+          "total_member_companies",
+          "items",
+          "methodology"
+        ],
+        "title": "IndustrySnapshotData",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "面向官网公开页面的只读聚合接口：最新一份已发布产业方向快照，以及近 N 个月的月度趋势。只提供方向级汇总计数，不接受任何企业级下钻参数，响应中不含企业名称或企业标识。",
+    "title": "会员空间平台 · 官网产业方向统计接口",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/site/industry-stats": {
+      "get": {
+        "description": "返回最近一份 published=true 的快照。没有任何已发布快照（含只有未发布快照、或快照已软删除）时 HTTP 200 且 data=null。",
+        "operationId": "get_industry_stats_api_site_industry_stats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IndustrySnapshotData_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "最新一份已发布产业方向快照",
+        "tags": [
+          "官网·产业方向统计"
+        ]
+      }
+    },
+    "/api/site/industry-stats/history": {
+      "get": {
+        "description": "以最新已发布快照所在月为最后一个月，回溯 months 个自然月，每月取该月最后一份已发布快照；没有数据的月份不出点。months 取值 1-24，越界返回 422。",
+        "operationId": "get_industry_stats_history_api_site_industry_stats_history_get",
+        "parameters": [
+          {
+            "description": "回溯月份数，1-24",
+            "in": "query",
+            "name": "months",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "description": "回溯月份数，1-24",
+              "maximum": 24,
+              "minimum": 1,
+              "title": "Months",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_HistoryPoint__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "近 N 个月产业方向趋势",
+        "tags": [
+          "官网·产业方向统计"
+        ]
+      }
+    }
+  }
+}
