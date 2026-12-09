@@ -4,6 +4,6 @@ step=pytest exit=0 log=docs/checks/pytest.log
 step=ac-evidence exit=0 log=docs/checks/ac-evidence.log
 step=http-smoke exit=0 log=docs/checks/http-smoke.log
 step=manifest exit=0 log=docs/checks/manifest.sha256
-files=51 total_bytes=139687
-manifest_sha256=76fc2873a1faed910499c46d82e46c0ebb4321d48fe1b64017c6ea9aa81c0167
+files=51 total_bytes=139755
+manifest_sha256=570fcc1cc754a3a69f0616dd82a54610d994110a7973f623aab159a9c60e226b
 failures=0

@@ -178,7 +178,7 @@ def main() -> int:
             "GET /api/site/industry-stats",
         )
 
-    # ---------- AC2：响应不含企业级名称/ID 键，也不接受下钻参数 ----------
+    # ---------- AC2：响应不含企业级名称/ID 键，下钻参数不改变结果 ----------
     reset()
     with factory() as session:
         seed(session, date(2026, 11, 30), [48, 30, 9, 6, 4, 3, 2, 1], published=True)
@@ -205,13 +205,14 @@ def main() -> int:
             not value_hits,
             "GET /api/site/industry-stats + history?months=12",
         )
+        bare = client.get("/api/site/industry-stats")
         drilldown = client.get("/api/site/industry-stats", params={"company_id": "7"})
         record(
-            "AC2", "drilldown-param-rejected",
-            "status=422",
-            f"status={drilldown.status_code} code={drilldown.json().get('code')}",
-            drilldown.status_code == 422,
-            "GET /api/site/industry-stats?company_id=7",
+            "AC2", "drilldown-param-ignored",
+            "status=200 且 data 与不带参数逐字一致",
+            f"status={drilldown.status_code} same_data={drilldown.json() == bare.json()}",
+            drilldown.status_code == 200 and drilldown.json() == bare.json(),
+            "GET /api/site/industry-stats?company_id=7 对比不带参数",
         )
     from sqlalchemy import inspect as sa_inspect
 

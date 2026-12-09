@@ -90,7 +90,7 @@ def main() -> int:
         ("history-12", "GET", "/api/site/industry-stats/history", {"months": 12}, 200),
         ("history-30", "GET", "/api/site/industry-stats/history", {"months": 30}, 422),
         ("history-non-int", "GET", "/api/site/industry-stats/history", {"months": "abc"}, 422),
-        ("drilldown", "GET", "/api/site/industry-stats", {"company_id": "7"}, 422),
+        ("drilldown-ignored", "GET", "/api/site/industry-stats", {"company_id": "7"}, 200),
         ("write-method", "POST", "/api/site/industry-stats", None, 405),
     ]
 

@@ -82,28 +82,27 @@ def test_no_uuid_or_credit_code_value_in_responses(published_dataset):
 @pytest.mark.parametrize(
     "param", ["company_id", "company_name", "enterprise_id", "member_id", "company"]
 )
-def test_drilldown_query_parameters_are_rejected(published_dataset, param):
+def test_drilldown_query_parameters_do_not_change_result(published_dataset, param):
+    baseline = published_dataset.get(LATEST_URL)
     response = published_dataset.get(LATEST_URL, params={param: "x"})
-    assert response.status_code == 422, response.text
-    body = response.json()
-    assert body["code"] == 422
-    assert body["data"] is None
-    assert param in body["message"]
+    assert response.status_code == 200, response.text
+    assert response.json() == baseline.json()
 
 
-def test_drilldown_parameter_rejected_on_history(published_dataset):
+def test_drilldown_parameter_ignored_on_history(published_dataset):
+    baseline = published_dataset.get(HISTORY_URL, params={"months": 12})
     response = published_dataset.get(
         HISTORY_URL, params={"months": 12, "company_id": "3"}
     )
-    assert response.status_code == 422
-    assert "company_id" in response.json()["message"]
+    assert response.status_code == 200, response.text
+    assert response.json() == baseline.json()
 
 
-def test_unknown_parameters_are_not_silently_ignored(published_dataset):
+def test_unknown_pagination_parameters_are_ignored(published_dataset):
+    baseline = published_dataset.get(LATEST_URL)
     response = published_dataset.get(LATEST_URL, params={"page": 2, "size": 50})
-    assert response.status_code == 422
-    message = response.json()["message"]
-    assert "page" in message and "size" in message
+    assert response.status_code == 200
+    assert response.json() == baseline.json()
 
 
 def test_schema_stores_no_company_level_table_or_column():

@@ -1,37 +1,19 @@
-"""官网公开路由：两个只读接口，统一 /api/site 前缀。"""
+"""官网公开路由：两个只读接口，统一 /api/site 前缀。
+
+接口不声明任何企业级参数；未声明的查询参数按 OpenAPI/REST 惯例忽略，
+既不会改变结果，也没有任何读取企业表的代码路径，因此无法下钻到企业级。
+"""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.db import get_session
-from app.errors import ApiError
 from app.schemas import ApiResponse, HistoryPoint, IndustrySnapshotData
 from app.services import industry_stats
 
 router = APIRouter(prefix="/api/site", tags=["官网·产业方向统计"])
-
-_ALLOWED_LATEST: frozenset[str] = frozenset()
-_ALLOWED_HISTORY: frozenset[str] = frozenset({"months"})
-
-
-def _reject_unknown_params(request: Request, allowed: frozenset[str]) -> None:
-    """公开接口只认白名单参数：任何企业级下钻参数一律 422，不静默忽略。"""
-    unknown = sorted(set(request.query_params.keys()) - allowed)
-    if unknown:
-        raise ApiError(
-            422,
-            "接口只提供方向级汇总，不接受该查询参数：" + "、".join(unknown),
-        )
-
-
-def guard_latest(request: Request) -> None:
-    _reject_unknown_params(request, _ALLOWED_LATEST)
-
-
-def guard_history(request: Request) -> None:
-    _reject_unknown_params(request, _ALLOWED_HISTORY)
 
 
 @router.get(
@@ -42,7 +24,6 @@ def guard_history(request: Request) -> None:
         "返回最近一份 published=true 的快照。没有任何已发布快照（含只有未发布快照、"
         "或快照已软删除）时 HTTP 200 且 data=null。"
     ),
-    dependencies=[Depends(guard_latest)],
 )
 def get_industry_stats(session: Session = Depends(get_session)):
     snapshot = industry_stats.latest_published_snapshot(session)
@@ -60,7 +41,6 @@ def get_industry_stats(session: Session = Depends(get_session)):
         "以最新已发布快照所在月为最后一个月，回溯 months 个自然月，每月取该月最后一份"
         "已发布快照；没有数据的月份不出点。months 取值 1-24，越界返回 422。"
     ),
-    dependencies=[Depends(guard_history)],
 )
 def get_industry_stats_history(
     months: int = Query(

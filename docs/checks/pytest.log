@@ -9,4 +9,4 @@ exit=0
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-128 passed, 1 warning in 84.03s (0:01:24)
+128 passed, 1 warning in 109.80s (0:01:49)

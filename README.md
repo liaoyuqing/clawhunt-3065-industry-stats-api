@@ -1,7 +1,7 @@
 # 会员空间平台 · 产业方向统计接口
 
 对外只读接口：按最新的已发布快照给出产业结构统计，并按月给出历史趋势。统计对象是在籍会员企业，
-只输出行业方向级的聚合数字，任何响应里都没有企业名称、企业标识或可下钻到企业级的参数。
+只输出行业方向级的聚合数字，任何响应里都没有企业名称或企业标识；接口不声明企业级参数，未声明的查询参数按 REST 惯例忽略，结果与不带参数逐字相同。
 
 - `GET /api/site/industry-stats`：最新一份 `published = true` 的快照；没有已发布快照时返回 200 且 `data` 为 `null`。
 - `GET /api/site/industry-stats/history?months=12`：最近 `months` 个自然月，每月取该月最后一份已发布快照的方向计数；`months` 取值 1–24，越界或非整数返回 422。
@@ -107,7 +107,7 @@ export TEST_DATABASE_URL="postgresql+psycopg://USER:PASSWORD@DB_HOST:5432/member
 
 ```
 app/
-  api/site.py              两个只读路由与查询参数白名单
+  api/site.py              两个只读路由（不声明任何企业级参数）
   services/merging.py      合并口径、万分比分配
   services/snapshot_writer.py  快照写入口（合并物化）
   services/industry_stats.py   最新快照、历史窗口
