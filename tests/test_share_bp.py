@@ -46,18 +46,14 @@ def test_result_is_deterministic():
     assert first == second == [2500, 2500, 2500, 2500]
 
 
-def test_service_uses_snapshot_total_as_denominator():
-    # 明细只有 6 家、快照合计 10 家（历史口径漂移）：份额按合计算，不硬凑 10000。
-    assert share_bp_values([3, 3], 10) == [3000, 3000]
+def test_service_shares_item_sum_as_denominator():
+    # 分母恒为明细之和（与快照 total_member_companies 相等），合计恰好 10000。
+    assert share_bp_values([3, 3]) == [5000, 5000]
+    assert sum(share_bp_values([9, 9])) == 10000
 
 
-def test_service_falls_back_to_item_sum_when_total_missing():
-    assert share_bp_values([3, 3], 0) == [5000, 5000]
-
-
-def test_service_never_exceeds_full_basis():
-    shares = share_bp_values([9, 9], 10)
-    assert sum(shares) == 10000
+def test_service_all_zero_items_yield_zero_shares():
+    assert share_bp_values([0, 0]) == [0, 0]
 
 
 def test_api_shares_match_merged_counts(client, session):

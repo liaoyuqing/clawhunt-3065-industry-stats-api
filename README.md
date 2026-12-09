@@ -61,7 +61,7 @@
 ## 二、口径与实现要点
 
 1. **合并口径在写入时物化。** 入库前把少于 5 家的方向并入 `OTHER`（`is_merged = true`），库里不保留这些小方向的原始行，因此读接口无论怎么拼参数都取不到它们。合并函数在 `app/services/merging.py`，阈值 `MERGE_THRESHOLD = 5`。
-2. **`share_bp` 是万分比整数。** 用最大余数法分配，分母等于快照企业总数时合计恰好 10000（普通四舍五入会漂 9998–10002）。详见 `apportion_share_bp`。
+2. **`share_bp` 是万分比整数。** 用最大余数法分配，分母恒为明细合计（即快照企业总数），合计恰好 10000（普通四舍五入会漂 9998–10002）。详见 `apportion_share_bp`。
 3. **`total_member_companies` 是合并前的总量**，与 `items` 之和相等，只增不减。
 4. **历史按月取整月最后一份已发布快照。** 以最新已发布快照所在月为锚点往前推 `months` 个自然月；同一个月有多份时取 `snapshot_date` 最大的一份，再按 `created_at`、`id` 定序；没有快照的月份不造点，所以返回点数可能少于 `months`。
 5. **软删除。** 所有业务表带 `deleted_at`，读路径统一过滤 `deleted_at IS NULL`。
@@ -116,7 +116,7 @@ app/
   errors.py                统一响应与错误
   config.py, db.py         环境变量配置与引擎
 alembic/versions/0001_industry_stats.py
-tests/                     128 个用例，含 AC1/AC2/AC3 专项与纯函数用例
+tests/                     127 个用例，含 AC1/AC2/AC3 专项与纯函数用例
 scripts/                   迁移核对、种子、AC 证据、冒烟、清单
 docs/                      openapi.json 与 checks/ 证据日志
 ```

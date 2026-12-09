@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from typing import Iterable
 
 from sqlalchemy import select
@@ -52,22 +52,14 @@ def snapshot_items(session: Session, snapshot_id: uuid.UUID) -> list[IndustrySna
     return list(session.scalars(stmt).all())
 
 
-def share_bp_values(
-    counts: Iterable[int], total_member_companies: int
-) -> list[int]:
-    """按快照合计换算万分比；合计与明细不一致时以明细之和为准，避免份额溢出。"""
-    values = list(counts)
-    denominator = total_member_companies if total_member_companies > 0 else sum(values)
-    if sum(values) > denominator:
-        denominator = sum(values)
-    return apportion_share_bp(values, denominator=denominator)
+def share_bp_values(counts: Iterable[int]) -> list[int]:
+    """按明细合计换算万分比，合计恰好 10000（全 0 时全 0）。"""
+    return apportion_share_bp(list(counts))
 
 
-def to_items_payload(
-    items: Iterable[IndustrySnapshotItem], total_member_companies: int
-) -> list[dict]:
+def to_items_payload(items: Iterable[IndustrySnapshotItem]) -> list[dict]:
     ordered = list(items)
-    shares = share_bp_values([item.member_company_count for item in ordered], total_member_companies)
+    shares = share_bp_values(item.member_company_count for item in ordered)
     return [
         {
             "industry_code": item.industry_code,
@@ -85,7 +77,7 @@ def snapshot_payload(session: Session, snapshot: IndustrySnapshot) -> dict:
     return {
         "snapshot_date": snapshot.snapshot_date,
         "total_member_companies": snapshot.total_member_companies,
-        "items": to_items_payload(items, snapshot.total_member_companies),
+        "items": to_items_payload(items),
         "methodology": snapshot.methodology,
     }
 
@@ -97,11 +89,14 @@ def shift_months(anchor: date, delta: int) -> date:
 
 
 def month_window(anchor: date, months: int) -> tuple[date, date]:
-    """以 anchor 所在月为最后一个月，返回 [起始月 1 号, 结束月次月 1 号) 区间。"""
+    """以 anchor 所在月为最后一个月，返回 [起始月 1 号, 锚点月最后一天] 闭区间。
+
+    锚点月就是最新已发布快照所在的月份，闭区间保证最新一个月也有数据点。
+    """
     if not MIN_MONTHS <= months <= MAX_MONTHS:
         raise ValueError(f"months 必须在 {MIN_MONTHS}-{MAX_MONTHS} 之间")
     start = shift_months(anchor.replace(day=1), -(months - 1))
-    end = shift_months(anchor.replace(day=1), 1)
+    end = shift_months(anchor.replace(day=1), 1) - timedelta(days=1)
     return start, end
 
 
@@ -138,7 +133,7 @@ def history_payload(session: Session, months: int) -> list[dict]:
         .where(
             *_published_filter(),
             IndustrySnapshot.snapshot_date >= start,
-            IndustrySnapshot.snapshot_date < end,
+            IndustrySnapshot.snapshot_date <= end,
         )
         .order_by(
             IndustrySnapshot.snapshot_date.asc(),
@@ -157,9 +152,7 @@ def history_payload(session: Session, months: int) -> list[dict]:
             "month": month,
             "snapshot_date": snapshot.snapshot_date,
             "total_member_companies": snapshot.total_member_companies,
-            "items": to_items_payload(
-                grouped[snapshot.id], snapshot.total_member_companies
-            ),
+            "items": to_items_payload(grouped[snapshot.id]),
         }
         for month, snapshot in zip(sorted(last_by_month), ordered)
     ]

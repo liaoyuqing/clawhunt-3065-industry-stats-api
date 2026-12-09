@@ -84,22 +84,20 @@ def merge_small_directions(
     return kept
 
 
-def apportion_share_bp(
-    counts: Sequence[int], *, denominator: int | None = None, total_bp: int = BASIS_POINTS
-) -> list[int]:
-    """按最大余数法把计数换算成万分比，合计不超过 total_bp。
+def apportion_share_bp(counts: Sequence[int], *, total_bp: int = BASIS_POINTS) -> list[int]:
+    """按最大余数法把计数换算成万分比，合计恰好 total_bp（计数全为 0 时全为 0）。
 
-    普通四舍五入会让合计在 9998~10002 之间漂移，饼图与趋势图都会对不上；
-    这里把差额按余数从大到小逐个补 1，余数相同按出现顺序，结果确定可复现。
-    当分母等于计数合计时合计恰好是 total_bp；当分母更大（例如按快照总数做历史对比）
-    时，多出来的份额不硬凑给某个方向，合计会小于 total_bp。
+    分母恒取计数合计，即快照写入时的 total_member_companies（写入路径保证二者相等），
+    所以 share_bp 就是「占在籍会员企业总数的万分比」。普通四舍五入会让合计在
+    9998~10002 之间漂移，饼图与趋势图都会对不上；这里把差额按余数从大到小逐个补 1，
+    余数相同按出现顺序，结果确定可复现。
     """
     if total_bp <= 0:
         raise ValueError("total_bp 必须为正整数")
     values = list(counts)
     if any(value < 0 for value in values):
         raise ValueError("计数不能为负")
-    denom = sum(values) if denominator is None else denominator
+    denom = sum(values)
     if denom <= 0:
         return [0 for _ in values]
 

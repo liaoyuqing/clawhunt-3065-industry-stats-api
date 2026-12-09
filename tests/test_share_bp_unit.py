@@ -16,13 +16,13 @@ from app.services.merging import (
 
 
 def test_max_remainder_splits_exactly_ten_thousand():
-    shares = apportion_share_bp([3, 3, 4], denominator=10)
+    shares = apportion_share_bp([3, 3, 4])
     assert shares == [3000, 3000, 4000]
     assert sum(shares) == 10000
 
 
 def test_tie_goes_to_earlier_position():
-    shares = apportion_share_bp([1, 1, 1], denominator=3)
+    shares = apportion_share_bp([1, 1, 1])
     assert shares == [3334, 3333, 3333]
     assert sum(shares) == 10000
 
@@ -39,18 +39,20 @@ def test_tie_goes_to_smallest_industry_code():
         )
         for code in ("A01", "B02", "C03")
     ]
-    payload = to_items_payload(items, total_member_companies=3)
+    payload = to_items_payload(items)
     assert [row["industry_code"] for row in payload] == ["A01", "B02", "C03"]
     assert [row["share_bp"] for row in payload] == [3334, 3333, 3333]
 
 
 def test_zero_total_yields_zero_shares():
-    assert apportion_share_bp([0, 0], denominator=0) == [0, 0]
-    assert share_bp_values([0, 0], 0) == [0, 0]
+    assert apportion_share_bp([0, 0]) == [0, 0]
+    assert share_bp_values([0, 0]) == [0, 0]
 
 
-def test_detail_sum_wins_when_it_exceeds_total():
-    assert share_bp_values([6, 4], 5) == [6000, 4000]
+def test_share_is_always_share_of_item_sum():
+    # share_bp 的定义就是「占明细合计的万分比」，不接受与明细不一致的分母。
+    assert share_bp_values([6, 4]) == [6000, 4000]
+    assert sum(share_bp_values([6, 4])) == 10000
 
 
 def test_merged_bucket_keeps_total_and_shares():
@@ -76,5 +78,5 @@ def test_merged_bucket_keeps_total_and_shares():
     assert merged[-1].member_company_count == 9
     assert merged[-1].is_merged is True
     assert min(row.member_company_count for row in merged[:-1]) >= MERGE_THRESHOLD
-    shares = share_bp_values(counts, 107)
+    shares = share_bp_values(counts)
     assert sum(shares) == 10000
