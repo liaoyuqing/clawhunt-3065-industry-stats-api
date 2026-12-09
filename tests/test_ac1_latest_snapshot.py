@@ -53,6 +53,21 @@ def test_soft_deleted_published_snapshot_returns_null(client, session):
     assert fetch(client)["data"] is None
 
 
+def test_deleted_snapshot_same_day_as_published_is_ignored(client, session):
+    make_snapshot(session, snapshot_date=date(2026, 11, 30), counts=(10, 6))
+    make_snapshot(
+        session,
+        snapshot_date=date(2026, 11, 30),
+        counts=(99, 99),
+        created_at=datetime(2026, 11, 30, 23, 30, tzinfo=UTC),
+        deleted_at=datetime(2026, 12, 1, 0, 5, tzinfo=UTC),
+    )
+    body = fetch(client)
+    assert body["data"]["snapshot_date"] == "2026-11-30"
+    assert body["data"]["total_member_companies"] == 16
+    assert [item["member_company_count"] for item in body["data"]["items"]] == [10, 6]
+
+
 def test_latest_published_snapshot_wins(client, session):
     make_snapshot(session, snapshot_date=date(2026, 9, 30), counts=(11, 7, 6))
     make_snapshot(session, snapshot_date=date(2026, 11, 30), counts=(21, 17, 6))

@@ -116,7 +116,7 @@ app/
   errors.py                统一响应与错误
   config.py, db.py         环境变量配置与引擎
 alembic/versions/0001_industry_stats.py
-tests/                     121 个用例，含 AC1/AC2/AC3 专项
+tests/                     128 个用例，含 AC1/AC2/AC3 专项与纯函数用例
 scripts/                   迁移核对、种子、AC 证据、冒烟、清单
 docs/                      openapi.json 与 checks/ 证据日志
 ```

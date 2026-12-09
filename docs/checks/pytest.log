@@ -1,12 +1,12 @@
 cmd=python.exe -m pytest -q
 exit=0
 
-........................................................................ [ 59%]
-.................................................                        [100%]
+........................................................................ [ 56%]
+........................................................                 [100%]
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\starlette\testclient.py:45
   <repo>\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-121 passed, 1 warning in 95.00s (0:01:34)
+128 passed, 1 warning in 84.03s (0:01:24)
