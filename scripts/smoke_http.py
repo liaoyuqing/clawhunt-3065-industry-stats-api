@@ -90,7 +90,8 @@ def main() -> int:
         ("history-12", "GET", "/api/site/industry-stats/history", {"months": 12}, 200),
         ("history-30", "GET", "/api/site/industry-stats/history", {"months": 30}, 422),
         ("history-non-int", "GET", "/api/site/industry-stats/history", {"months": "abc"}, 422),
-        ("drilldown-ignored", "GET", "/api/site/industry-stats", {"company_id": "7"}, 200),
+        ("drilldown-rejected", "GET", "/api/site/industry-stats", {"company_id": "7"}, 422),
+        ("unknown-param-ignored", "GET", "/api/site/industry-stats", {"page_size": "100"}, 200),
         ("write-method", "POST", "/api/site/industry-stats", None, 405),
     ]
 
@@ -142,6 +143,13 @@ def main() -> int:
             if name == "history-30" and ok:
                 ok = response.json().get("code") == 422
                 print("error_code=" + str(response.json().get("code")))
+            if name == "drilldown-rejected" and ok:
+                body = response.json()
+                ok = body.get("code") == 422 and body.get("data") is None
+                print("error_code=" + str(body.get("code"))
+                      + " data_is_null=" + str(body.get("data") is None))
+            if name == "unknown-param-ignored" and ok:
+                print("data_keys=" + ",".join(sorted(response.json()["data"])))
             print(f"result={'PASS' if ok else 'FAIL'}")
             failures += 0 if ok else 1
 

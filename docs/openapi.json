@@ -238,7 +238,7 @@
   "paths": {
     "/api/site/industry-stats": {
       "get": {
-        "description": "返回最近一份 published=true 的快照。没有任何已发布快照（含只有未发布快照、或快照已软删除）时 HTTP 200 且 data=null。",
+        "description": "返回最近一份 published=true 的快照。没有任何已发布快照（含只有未发布快照、或快照已软删除）时 HTTP 200 且 data=null。接口只提供行业方向级聚合；携带 company_id 等企业维度参数返回 422，其余未声明参数忽略。",
         "operationId": "get_industry_stats_api_site_industry_stats_get",
         "responses": {
           "200": {
@@ -260,7 +260,7 @@
     },
     "/api/site/industry-stats/history": {
       "get": {
-        "description": "以最新已发布快照所在月为最后一个月，回溯 months 个自然月，每月取该月最后一份已发布快照；没有数据的月份不出点。months 取值 1-24，越界返回 422。",
+        "description": "以最新已发布快照所在月为最后一个月，回溯 months 个自然月，每月取该月最后一份已发布快照；没有数据的月份不出点。months 取值 1-24，越界返回 422。携带 company_id 等企业维度参数同样返回 422，其余未声明参数忽略。",
         "operationId": "get_industry_stats_history_api_site_industry_stats_history_get",
         "parameters": [
           {

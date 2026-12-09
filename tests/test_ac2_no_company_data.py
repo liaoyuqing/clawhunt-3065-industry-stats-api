@@ -79,30 +79,73 @@ def test_no_uuid_or_credit_code_value_in_responses(published_dataset):
     assert not CREDIT_CODE.search(text), "响应里出现了统一社会信用代码形态的值"
 
 
-@pytest.mark.parametrize(
-    "param", ["company_id", "company_name", "enterprise_id", "member_id", "company"]
-)
-def test_drilldown_query_parameters_do_not_change_result(published_dataset, param):
-    baseline = published_dataset.get(LATEST_URL)
-    response = published_dataset.get(LATEST_URL, params={param: "x"})
-    assert response.status_code == 200, response.text
-    assert response.json() == baseline.json()
+COMPANY_DIMENSION_PARAMS = [
+    "company_id",
+    "company_name",
+    "company",
+    "company_code",
+    "enterprise_id",
+    "enterprise_name",
+    "member_company_id",
+    "member_id",
+    "org_id",
+    "credit_code",
+]
 
 
-def test_drilldown_parameter_ignored_on_history(published_dataset):
-    baseline = published_dataset.get(HISTORY_URL, params={"months": 12})
+def assert_company_dimension_rejection(response, expected_param):
+    """企业维度参数必须硬失败：422 + 统一包 + data 为 null，且说明原因。"""
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert set(body) == ENVELOPE_KEYS
+    assert body["code"] == 422
+    assert body["data"] is None
+    assert "企业维度" in body["message"]
+    assert expected_param in body["message"]
+
+
+@pytest.mark.parametrize("param", COMPANY_DIMENSION_PARAMS)
+def test_company_dimension_parameter_returns_422(published_dataset, param):
+    assert_company_dimension_rejection(
+        published_dataset.get(LATEST_URL, params={param: "x"}), param
+    )
+
+
+def test_company_dimension_parameter_returns_422_on_history(published_dataset):
     response = published_dataset.get(
         HISTORY_URL, params={"months": 12, "company_id": "3"}
     )
-    assert response.status_code == 200, response.text
-    assert response.json() == baseline.json()
+    assert_company_dimension_rejection(response, "company_id")
 
 
-def test_unknown_pagination_parameters_are_ignored(published_dataset):
+def test_company_dimension_keys_are_matched_case_insensitively(published_dataset):
+    assert_company_dimension_rejection(
+        published_dataset.get(LATEST_URL, params={"Company_ID": "7"}), "Company_ID"
+    )
+
+
+def test_all_company_dimension_hits_are_reported(published_dataset):
+    response = published_dataset.get(
+        LATEST_URL, params={"company_id": "7", "enterprise_name": "示例"}
+    )
+    assert response.status_code == 422
+    message = response.json()["message"]
+    assert "company_id" in message and "enterprise_name" in message
+
+
+def test_unknown_non_company_parameters_are_ignored(published_dataset):
     baseline = published_dataset.get(LATEST_URL)
-    response = published_dataset.get(LATEST_URL, params={"page": 2, "size": 50})
-    assert response.status_code == 200
-    assert response.json() == baseline.json()
+    assert baseline.status_code == 200
+    for params in ({"page": 2, "size": 50}, {"page_size": 100}, {"foo": "bar"}):
+        response = published_dataset.get(LATEST_URL, params=params)
+        assert response.status_code == 200, response.text
+        assert response.json() == baseline.json()
+    history_baseline = published_dataset.get(HISTORY_URL, params={"months": 12})
+    history = published_dataset.get(
+        HISTORY_URL, params={"months": 12, "page_size": 100, "foo": "bar"}
+    )
+    assert history.status_code == 200
+    assert history.json() == history_baseline.json()
 
 
 def test_schema_stores_no_company_level_table_or_column():

@@ -1,7 +1,7 @@
 # 会员空间平台 · 产业方向统计接口
 
 对外只读接口：按最新的已发布快照给出产业结构统计，并按月给出历史趋势。统计对象是在籍会员企业，
-只输出行业方向级的聚合数字，任何响应里都没有企业名称或企业标识；接口不声明企业级参数，未声明的查询参数按 REST 惯例忽略，结果与不带参数逐字相同。
+只输出行业方向级的聚合数字，任何响应里都没有企业名称或企业标识；携带 `company_id`、`company_name`、`enterprise_id`、`member_id` 等企业维度参数一律返回 422（明确拒绝下钻），其余未声明参数（如 `page_size`）按 REST 惯例忽略、不影响结果。
 
 - `GET /api/site/industry-stats`：最新一份 `published = true` 的快照；没有已发布快照时返回 200 且 `data` 为 `null`。
 - `GET /api/site/industry-stats/history?months=12`：最近 `months` 个自然月，每月取该月最后一份已发布快照的方向计数；`months` 取值 1–24，越界或非整数返回 422。
@@ -54,7 +54,8 @@
 | --- | --- | --- |
 | 正常 | 200 | 0 |
 | `months` 不在 1–24、非整数 | 422 | 422 |
-| 传入任何未定义的查询参数（如企业标识） | 422 | 422 |
+| 携带企业维度参数（`company_id`、`company_name`、`enterprise_id`、`member_id`、`org_id`、`credit_code` 等，大小写不敏感） | 422 | 422 |
+| 携带其它未声明参数（如 `page_size`、`foo`） | 200 | 0 |
 | 写方法（POST/PUT/PATCH/DELETE） | 405 | 405 |
 | 未配置数据库连接 | 503 | 503 |
 
@@ -65,6 +66,7 @@
 3. **`total_member_companies` 是合并前的总量**，与 `items` 之和相等，只增不减。
 4. **历史按月取整月最后一份已发布快照。** 以最新已发布快照所在月为锚点往前推 `months` 个自然月；同一个月有多份时取 `snapshot_date` 最大的一份，再按 `created_at`、`id` 定序；没有快照的月份不造点，所以返回点数可能少于 `months`。
 5. **软删除。** 所有业务表带 `deleted_at`，读路径统一过滤 `deleted_at IS NULL`。
+6. **企业维度下钻显式拒绝。** `app/api/site.py` 的 `COMPANY_DIMENSION_PARAMS` 列出企业标识/名称类参数，命中即 422 并在 `message` 里点名，避免"忽略参数但照常返回"被误读为下钻生效；其余未知参数忽略。
 
 ## 三、本地运行
 
@@ -107,7 +109,7 @@ export TEST_DATABASE_URL="postgresql+psycopg://USER:PASSWORD@DB_HOST:5432/member
 
 ```
 app/
-  api/site.py              两个只读路由（不声明任何企业级参数）
+  api/site.py              两个只读路由（企业维度参数 422，其余未知参数忽略）
   services/merging.py      合并口径、万分比分配
   services/snapshot_writer.py  快照写入口（合并物化）
   services/industry_stats.py   最新快照、历史窗口
@@ -116,7 +118,7 @@ app/
   errors.py                统一响应与错误
   config.py, db.py         环境变量配置与引擎
 alembic/versions/0001_industry_stats.py
-tests/                     127 个用例，含 AC1/AC2/AC3 专项与纯函数用例
+tests/                     134 个用例，含 AC1/AC2/AC3 专项与纯函数用例
 scripts/                   迁移核对、种子、AC 证据、冒烟、清单
 docs/                      openapi.json 与 checks/ 证据日志
 ```

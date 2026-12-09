@@ -206,13 +206,31 @@ def main() -> int:
             "GET /api/site/industry-stats + history?months=12",
         )
         bare = client.get("/api/site/industry-stats")
+        if bare.status_code != 200:
+            raise SystemExit(f"基线请求异常：status={bare.status_code}")
         drilldown = client.get("/api/site/industry-stats", params={"company_id": "7"})
+        drilldown_body = drilldown.json()
+        drilldown_ok = (
+            drilldown.status_code == 422
+            and drilldown_body.get("code") == 422
+            and drilldown_body.get("data") is None
+            and "企业维度" in str(drilldown_body.get("message", ""))
+        )
         record(
-            "AC2", "drilldown-param-ignored",
+            "AC2", "drilldown-param-rejected",
+            "status=422，code=422，data 为 null，message 拒绝企业维度下钻",
+            f"status={drilldown.status_code} code={drilldown_body.get('code')}"
+            f" data_is_null={drilldown_body.get('data') is None}",
+            drilldown_ok,
+            "GET /api/site/industry-stats?company_id=7",
+        )
+        ignored = client.get("/api/site/industry-stats", params={"page_size": "100"})
+        record(
+            "AC2", "non-company-param-ignored",
             "status=200 且 data 与不带参数逐字一致",
-            f"status={drilldown.status_code} same_data={drilldown.json() == bare.json()}",
-            drilldown.status_code == 200 and drilldown.json() == bare.json(),
-            "GET /api/site/industry-stats?company_id=7 对比不带参数",
+            f"status={ignored.status_code} same_data={ignored.json() == bare.json()}",
+            ignored.status_code == 200 and ignored.json() == bare.json(),
+            "GET /api/site/industry-stats?page_size=100 对比不带参数",
         )
     from sqlalchemy import inspect as sa_inspect
 

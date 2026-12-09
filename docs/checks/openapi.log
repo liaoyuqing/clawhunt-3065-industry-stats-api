@@ -3,6 +3,6 @@ exit=0
 
 openapi_paths=2
 openapi_schemas=7
-openapi_bytes=9456
+openapi_bytes=9665
 openapi_title=会员空间平台 · 官网产业方向统计接口
 openapi_version=1.0.0
