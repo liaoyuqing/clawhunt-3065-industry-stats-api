@@ -78,7 +78,7 @@ export DATABASE_URL="postgresql+psycopg://USER:PASSWORD@DB_HOST:5432/member_spac
 .venv/Scripts/python -m uvicorn app.main:app --port 8000
 ```
 
-OpenAPI：`/openapi.json` 与 `/docs`（应用启动后由 FastAPI 生成）。仓库内另存一份 `docs/openapi.json`，与运行时生成的文档逐字一致，测试会核对。
+OpenAPI：`/openapi.json` 与 `/docs`（应用启动后由 FastAPI 生成）。仓库内另存一份 `docs/openapi.json`，由 `.venv` 内锁定的 `fastapi==0.124.4`、`pydantic==2.14.4` 通过 `.venv/Scripts/python scripts/dump_openapi.py` 生成，测试会核对路径、查询参数边界、响应封装与各响应模型字段。框架自动生成的 `ValidationError`/`HTTPValidationError` 结构会随 FastAPI、pydantic 次要版本增删 `input`、`ctx` 字段，不属于本项目契约，不参与逐字比对。
 
 配置只来自环境变量：`DATABASE_URL`（必填）、`SQL_ECHO`（可选，`1/true/yes/on` 打 SQL）。`.env.example` 只给键名与形态，不含任何真实凭据。
 

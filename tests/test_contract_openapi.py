@@ -54,12 +54,40 @@ def test_latest_response_schema_fields():
     assert set(point) == {"month", "snapshot_date", "total_member_companies", "items"}
 
 
+VOLATILE_SCHEMAS = ("ValidationError", "HTTPValidationError")
+
+PROJECT_SCHEMAS = ("IndustryItem", "IndustrySnapshotData", "HistoryPoint")
+
+
+def stable_view(document: dict) -> dict:
+    """只保留跨框架版本稳定的部分：路径、参数、响应封装与本项目模型。
+
+    FastAPI/pydantic 自动生成的 `ValidationError` 会在次要版本之间增删
+    `input`/`ctx` 字段，若纳入逐字比对，同一份代码在不同 venv 里就会假失败。
+    """
+
+    view = json.loads(json.dumps(document))
+    view.pop("openapi", None)
+    schemas = view.get("components", {}).get("schemas", {})
+    for name in VOLATILE_SCHEMAS:
+        schemas.pop(name, None)
+    return view
+
+
 def test_committed_openapi_matches_running_app():
     assert OPENAPI_FILE.exists(), "docs/openapi.json 未随仓库提交"
     committed = json.loads(OPENAPI_FILE.read_text(encoding="utf-8"))
-    assert committed == json.loads(json.dumps(openapi_doc())), (
+    assert str(committed["openapi"]).startswith("3."), "OpenAPI 文档版本异常"
+    assert stable_view(committed) == stable_view(openapi_doc()), (
         "docs/openapi.json 与当前代码不一致，请运行 scripts/dump_openapi.py 重新生成"
     )
+
+
+def test_committed_openapi_keeps_project_schemas():
+    committed = json.loads(OPENAPI_FILE.read_text(encoding="utf-8"))
+    schemas = committed["components"]["schemas"]
+    missing = [name for name in PROJECT_SCHEMAS if name not in schemas]
+    assert missing == [], f"docs/openapi.json 缺少本项目模型: {missing}"
 
 
 def test_openapi_endpoint_serves_the_same_document(client):

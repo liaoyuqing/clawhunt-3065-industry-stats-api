@@ -33,6 +33,14 @@ def banner() -> str:
     return text
 
 
+def sanitize(text: str) -> str:
+    """日志不保留本机绝对路径：换一台机器复跑时路径必然不同，保留会污染证据。"""
+
+    for raw in (str(ROOT), str(ROOT).replace("\\", "/")):
+        text = text.replace(raw, "<repo>")
+    return text
+
+
 def run_step(name: str, argv: list[str], log_name: str) -> tuple[int, str]:
     CHECKS.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
@@ -40,6 +48,7 @@ def run_step(name: str, argv: list[str], log_name: str) -> tuple[int, str]:
     output = proc.stdout
     if proc.stderr.strip():
         output += "\n[stderr]\n" + proc.stderr
+    output = sanitize(output)
     label = " ".join(Path(part).name if index == 0 else part for index, part in enumerate(argv))
     (CHECKS / log_name).write_text(
         f"cmd={label}\nexit={proc.returncode}\n\n{output}", encoding="utf-8"
