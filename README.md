@@ -85,7 +85,7 @@ OpenAPI：`/openapi.json` 与 `/docs`（应用启动后由 FastAPI 生成）。�
 ## 四、测试与证据
 
 ```bash
-.venv/Scripts/python -m pytest -q                 # 默认 SQLite 内存库，秒级
+.venv/Scripts/python -m pytest -q                 # 默认 SQLite 内存库，秒级；版本按 requirements.txt 锁定
 export TEST_DATABASE_URL="postgresql+psycopg://USER:PASSWORD@DB_HOST:5432/member_space_test"
 .venv/Scripts/python -m pytest -q                 # 同一套用例跑真实 PostgreSQL 16
 .venv/Scripts/python scripts/run_all_checks.py    # 迁移核对 + pytest + AC 证据 + HTTP 冒烟 + 清单
@@ -116,7 +116,7 @@ app/
   errors.py                统一响应与错误
   config.py, db.py         环境变量配置与引擎
 alembic/versions/0001_industry_stats.py
-tests/                     120 个用例，含 AC1/AC2/AC3 专项
+tests/                     121 个用例，含 AC1/AC2/AC3 专项
 scripts/                   迁移核对、种子、AC 证据、冒烟、清单
 docs/                      openapi.json 与 checks/ 证据日志
 ```
