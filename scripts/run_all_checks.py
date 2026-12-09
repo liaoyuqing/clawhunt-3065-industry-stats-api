@@ -51,7 +51,7 @@ def run_step(name: str, argv: list[str], log_name: str) -> tuple[int, str]:
     output = sanitize(output)
     label = " ".join(Path(part).name if index == 0 else part for index, part in enumerate(argv))
     (CHECKS / log_name).write_text(
-        f"cmd={label}\nexit={proc.returncode}\n\n{output}", encoding="utf-8"
+        f"cmd={label}\nexit={proc.returncode}\n\n{output}", encoding="utf-8", newline="\n"
     )
     return proc.returncode, output
 
@@ -72,7 +72,7 @@ def compute_manifest() -> tuple[int, int]:
 
     lines = [f"{digest}  {size:>7}  {name}" for digest, size, name in entries]
     manifest = CHECKS / "manifest.sha256"
-    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     total_bytes = sum(size for _, size, _ in entries)
     manifest_digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
     summary = [
@@ -83,7 +83,7 @@ def compute_manifest() -> tuple[int, int]:
         "sha256_hex_prefix16=" + " ".join(digest[:16] for digest, _, _ in entries),
         "",
     ]
-    (CHECKS / "manifest-summary.log").write_text("\n".join(summary), encoding="utf-8")
+    (CHECKS / "manifest-summary.log").write_text("\n".join(summary), encoding="utf-8", newline="\n")
     return len(entries), total_bytes
 
 
@@ -102,7 +102,7 @@ def main() -> int:
     else:
         code = 0
         (CHECKS / "alembic.log").write_text(
-            "skipped: 当前连接不是 PostgreSQL，迁移核对只在 PG 上执行\n", encoding="utf-8"
+            "skipped: 当前连接不是 PostgreSQL，迁移核对只在 PG 上执行\n", encoding="utf-8", newline="\n"
         )
     steps.append(("alembic", code, "docs/checks/alembic.log"))
 
@@ -126,7 +126,7 @@ def main() -> int:
     logs.append(f"files={files} total_bytes={total_bytes}")
     logs.append(f"manifest_sha256={hashlib.sha256((CHECKS / 'manifest.sha256').read_bytes()).hexdigest()}")
     logs.append(f"failures={failures}")
-    (CHECKS / "run-all.log").write_text("\n".join(logs) + "\n", encoding="utf-8")
+    (CHECKS / "run-all.log").write_text("\n".join(logs) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(logs))
     return 0 if failures == 0 else 1
 

@@ -1,4 +1,5 @@
 89a2043e5bb65ea5a8a1ab65806309aa1a7bb83a5c4ee864dcd1e7610d673324      323  .env.example
+28f874b173b78fc1d585a6d3e624871f04c36592e8019dbd5b6c84a425b8ebc2      109  .gitattributes
 822a85a36b6b403ca1989b887de2a41f5ad859d3a93bd4a55532d53a4c86c227      115  .gitignore
 bd329cbaa59a5a559716cae4c6e57ce806b0cf30dd22ec023670f0a13cc49fcd     1551  alembic/env.py
 979a43b6e8834668adff7cf091f36a6b2ec9c31e9cdd43f4f0ff2acbf3bbcbea      524  alembic/script.py.mako
@@ -17,12 +18,12 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855        0  app/s
 53efcfc0618e32e71b9a08299ba8274308c195307caf70a3b50cc6b871beb1e5     5886  app/services/industry_stats.py
 b84c708df59407b2c5df603c9577452a6a26790dca6c3178f4ca1407a0368cb1     4196  app/services/merging.py
 226470864741a56221b79886a11a873e871484ff9539da8c7c0383f346d34faa     2232  app/services/snapshot_writer.py
-3d23fc063790b67074e6ae4cd06e31c84a1b1f95ff696259a2d5c7be26c5a64c     3258  docs/checks/ac-evidence.log
-0ada08c0873760b2c379ff562975adb19b83a147186298e62bd6882cc23eb8c5     1947  docs/checks/alembic.log
-fbddc86490f4b39e5d8c00db1a0e949f264c03befe933324dae1a89b3fba802c     3006  docs/checks/http-smoke.log
-9b3fb7ae611a663c8a2361f1ab20a758a2563827692fa2ef6312aa210f1863ab      197  docs/checks/openapi.log
-6d33ebf3ef0df6937c3a4457be2ed866d46791885d68c523f4f0b7fcf9280d7f      719  docs/checks/pytest.log
-2b68c628acdbf2c8d7c9dcd56e8048ff45b23b945bbc8443d245adb5902309be     9766  docs/openapi.json
+fdb4aa51d5708f1d2be8c5caa1d940937141a968e603b1f2fc6b614a1455c481     3235  docs/checks/ac-evidence.log
+efc69654c4b9ca63c2ea435d6d76ba017b997b7facc850c083710c57a897cb7c     1915  docs/checks/alembic.log
+17c43e833c231cd1a2e8d55abb19b8109e149f3ecb1211cb2b7366d23f8d5354     2961  docs/checks/http-smoke.log
+fee2cd76b6de8a83401d82ca149b9614a30b5f88cb3a36e6c45e829af4861101      189  docs/checks/openapi.log
+7d0c209d17796bc134a6379e363f82b3325c00eec3a9122913bd25477cea8c0d      708  docs/checks/pytest.log
+8e2b2b3ab126630845d5eb64551ca412abeb9ce08196f2aab97c0e09bbf3fc86     9456  docs/openapi.json
 a846a2ad2d0094019a24b7868fd3c7f3975b59a856e65b3995f32df34b915245       81  pytest.ini
 85d239aaf945fbe69a5e0bdcbbb4fffdbf8f465e558d09013062b536105e2743     6322  README.md
 272e5b28242a5581cdae73b5029aa0be394af4ebe4de62d9e39a260b3c9eba65      249  requirements.txt
@@ -30,8 +31,8 @@ db25d050db124e82bca821ce02c1e8be2c97c286aeb8422f446ddf0837e12345       61  scrip
 9ae7cf50a7744b826f3739a2db6759a049be03fb1c7ca88b975bc63f1a814f86     1494  scripts/_db.py
 ad31b1052b47aefcdec78fb52f6e205d927a6c7e3a6e0a43571ec14932147625    14187  scripts/ac_evidence.py
 c712efe49fb1be1d38d574832ec30c153fcd8c9f1cec680cdf04307ba0ff349c     3543  scripts/check_migration.py
-653f0c13026c92d4b65a1dfe2028dc17cc3da6da0e9d8485a8a37e712a07f3ce      989  scripts/dump_openapi.py
-6f519eb2b5af51db9b18420e403ec2855d48f38477fcfdcc0fb872295f2aa76c     4921  scripts/run_all_checks.py
+d7d81db70842c5787845048831aeefa3d474e4745b87a1a3405173b1b3a9efbf     1003  scripts/dump_openapi.py
+448192aed287d45bf5ecae4c50bf13b70f340e4eacd5575b618a7ddbc15742a8     4991  scripts/run_all_checks.py
 db7c2be189c61e60337973ca58122844dcc11ab488bdc64f82e226695b440b55     4458  scripts/seed_demo.py
 dbb08093ef36cfe32affeb4f22752ef2c11f6aa0c80bbb98edcce5a8c8fdb6f3     5808  scripts/smoke_http.py
 69fc4a2ca16a74d34dc7014da906f59f914d63d2c2fb4a159c87714192fa2172       25  tests/__init__.py

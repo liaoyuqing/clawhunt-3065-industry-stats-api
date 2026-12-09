@@ -17,7 +17,7 @@ def main() -> int:
     target = ROOT / "docs" / "openapi.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    target.write_text(payload, encoding="utf-8")
+    target.write_text(payload, encoding="utf-8", newline="\n")
     schemas = document.get("components", {}).get("schemas", {})
     print(f"openapi_paths={len(document['paths'])}")
     print(f"openapi_schemas={len(schemas)}")
