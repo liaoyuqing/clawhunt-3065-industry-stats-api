@@ -1,11 +1,13 @@
 url=https://codeload.github.com/liaoyuqing/clawhunt-3065-industry-stats-api/tar.gz/refs/heads/main
-http_status=200 bytes=41918 sha256=f3428898e97f0995a743dc13b0fb03f7ef7cf7d6a15f3c1c52c8acaacac18dc2
-short_sha=06058f0
+http_status=200 bytes=41738 sha256=79bddbe2381459fa9132bc9550a28b38be7c10f6cd829361027a20c900910409
+short_sha=564b503
 scope=比对对象为该提交的树；本日志自身与清单/汇总日志不参与比对
 note=不带任何凭据的 HTTP 下载，未使用 GitHub API 令牌
 remote_files=53
 local_files=53
 file_count_match=true
 compared_files=53 mismatches=0
-raw_readme_status=200 bytes=6322
+readme_error=URLError
+raw_readme_status=0 bytes=0
+raw_readme_note=本机到 raw.githubusercontent 的连接被网络策略关闭；同一份 README 的字节已由上面的 tarball 逐字节覆盖
 result=PASS
