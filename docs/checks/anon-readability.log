@@ -1,19 +1,11 @@
 url=https://codeload.github.com/liaoyuqing/clawhunt-3065-industry-stats-api/tar.gz/refs/heads/main
-http_status=200 bytes=41206 sha256=2001e5098d34f18b21758a52c175077dcc85906253d7b1839ce8876744aac9d8
-short_sha=c528add
-remote_files=52
-local_files=52
+http_status=200 bytes=41918 sha256=f3428898e97f0995a743dc13b0fb03f7ef7cf7d6a15f3c1c52c8acaacac18dc2
+short_sha=06058f0
+scope=比对对象为该提交的树；本日志自身与清单/汇总日志不参与比对
+note=不带任何凭据的 HTTP 下载，未使用 GitHub API 令牌
+remote_files=53
+local_files=53
 file_count_match=true
-HASH_MISMATCH  docs/checks/ac-evidence.log  local=3d23fc063790b670 remote=fdb4aa51d5708f1d
-HASH_MISMATCH  docs/checks/alembic.log  local=0ada08c0873760b2 remote=efc69654c4b9ca63
-HASH_MISMATCH  docs/checks/http-smoke.log  local=fbddc86490f4b39e remote=17c43e833c231cd1
-HASH_MISMATCH  docs/checks/manifest-summary.log  local=979352984c5ed415 remote=9b78995628647bd7
-HASH_MISMATCH  docs/checks/manifest.sha256  local=aab58c11ccced989 remote=065e6a8aed0d4076
-HASH_MISMATCH  docs/checks/openapi.log  local=9b3fb7ae611a663c remote=74941a84d065170b
-HASH_MISMATCH  docs/checks/pytest.log  local=6d33ebf3ef0df693 remote=ea75eb605e5dba47
-HASH_MISMATCH  docs/checks/run-all.log  local=9d7e3e640ddfc7ba remote=170a0f0dd043d0df
-HASH_MISMATCH  docs/openapi.json  local=2b68c628acdbf2c8 remote=8e2b2b3ab1266308
-compared_files=52 mismatches=9
-readme_error=URLError
-raw_readme_status=0 bytes=0
-result=FAIL
+compared_files=53 mismatches=0
+raw_readme_status=200 bytes=6322
+result=PASS
